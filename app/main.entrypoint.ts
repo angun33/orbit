@@ -1,1 +1,1 @@
-console.log('🌊')
+import htmx from 'htmx.org';

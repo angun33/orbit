@@ -10,5 +10,8 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build"
+	},
+	"dependencies": {
+		"htmx.org": "4.0.0-beta6"
 	}
 }

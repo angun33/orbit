@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      htmx.org:
+        specifier: 4.0.0-beta6
+        version: 4.0.0-beta6
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.3
@@ -275,6 +279,10 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  htmx.org@4.0.0-beta6:
+    resolution: {integrity: sha512-se3PisNRdv7g988rKSOqsM6y/nB+7HOI8RrJYoRuK01nY1+uDBFLgdQEzLVXITLlXblvyOBZOu30hDu69keSfw==}
+    hasBin: true
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
@@ -705,6 +713,8 @@ snapshots:
     optional: true
 
   graceful-fs@4.2.11: {}
+
+  htmx.org@4.0.0-beta6: {}
 
   jiti@2.7.0: {}
 
