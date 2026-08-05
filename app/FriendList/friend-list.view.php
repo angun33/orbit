@@ -1,0 +1,34 @@
+<?php
+/**
+ * @var \App\FriendList\FriendList $list
+ */
+?>
+
+<x-base title="Friends">
+    <main class="mx-auto w-full max-w-md min-h-dvh">
+        <header class="px-4 pt-6 pb-2">
+            <h1 class="text-2xl font-bold">Friends</h1>
+            <p class="text-xs text-base-content/50">{{ $list->total }} {{ $list->total === 1 ? 'friend' : 'friends' }}</p>
+        </header>
+
+        <div class="px-4 py-2">
+            <div :foreach="$list->sections as $section" class="mt-4">
+                <h2 class="font-semibold text-xs uppercase tracking-wider text-base-content/50 px-1">{{ $section->name ?? 'Ungrouped' }}</h2>
+                <div :foreach="$section->friends as $item" class="mt-2">
+                    <a href="#" class="card bg-base-200 border border-base-300 shadow-sm">
+                        <div class="card-body p-3 flex-row items-center gap-3">
+                            <div class="avatar avatar-placeholder">
+                                <div class="w-12 rounded-full text-white {{ $item->accent['solid'] }} text-sm font-bold">{{ $item->initials() }}</div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold truncate">{{ $item->friend->name }}</p>
+                                <p class="text-xs text-base-content/60 line-clamp-2">{{ $item->friend->summary }}</p>
+                                <p class="text-[0.65rem] text-base-content/40" :if="$item->lastContact !== null">Talked {{ $item->lastContact }}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+</x-base>
