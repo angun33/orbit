@@ -22,7 +22,8 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="font-semibold truncate">{{ $item->friend->name }}</p>
-                                <p class="text-xs text-base-content/60 line-clamp-2">{{ $item->friend->summary }}</p>
+                                <p class="text-xs text-base-content/60 line-clamp-2" :if="$item->friend->summary !== null">{{ $item->friend->summary }}</p>
+                                <p class="text-xs text-base-content/40 italic" :else>No summary yet</p>
                                 <p class="text-[0.65rem] text-base-content/40" :if="$item->lastContact !== null">Talked {{ $item->lastContact }}</p>
                             </div>
                         </div>

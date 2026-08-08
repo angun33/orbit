@@ -201,7 +201,6 @@ final class AppSeeder implements DatabaseSeeder
             archived_at: $archived ? $now : null,
         );
         $friend->user = $user;
-        $friend->groups = $groups;
 
         $friendId = query(Friend::class)
             ->insert($friend)
@@ -209,6 +208,17 @@ final class AppSeeder implements DatabaseSeeder
             ->execute();
 
         $friend->id = $friendId ?? throw new \RuntimeException('Failed to persist friend');
+
+        foreach ($groups as $group) {
+            query('friend_group')
+                ->insert([
+                    'friend_id' => $friend->id->value,
+                    'group_id' => $group->id->value,
+                    'user_id' => $user->id->value,
+                ])
+                ->onDatabase($database)
+                ->execute();
+        }
 
         foreach ($facts as [$key, $value]) {
             $fact = new Fact(key: $key, value: $value, updated_at: $now);

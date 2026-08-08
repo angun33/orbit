@@ -11,6 +11,8 @@ use App\Seeders\AppSeeder;
 use PHPUnit\Framework\Attributes\PreCondition;
 use PHPUnit\Framework\Attributes\Test;
 
+use function Tempest\Database\query;
+
 /**
  * @internal
  */
@@ -89,6 +91,57 @@ final class FriendListControllerTest extends IntegrationTestCase
 
         $this->assertNotNull($ungrouped);
         $this->assertSame('Liam Walker', $ungrouped->friends[0]->friend->name);
+    }
+
+    #[Test]
+    public function index_renders_data_driven_accent_classes(): void
+    {
+        $this->http
+            ->get('/')
+            ->assertOk()
+            ->assertSee('bg-emerald-500')
+            ->assertSee('bg-sky-500')
+            ->assertSee('bg-rose-500')
+            ->assertSee('bg-fuchsia-500');
+    }
+
+    #[Test]
+    public function index_renders_two_line_summary_preview(): void
+    {
+        $this->http
+            ->get('/')
+            ->assertOk()
+            ->assertSee('line-clamp-2');
+    }
+
+    #[Test]
+    public function index_renders_archived_friends_normally(): void
+    {
+        $this->http
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Grace Kim')
+            ->assertSee('Aunt, retired teacher');
+    }
+
+    #[Test]
+    public function pivot_rows_carry_the_seeded_user_id(): void
+    {
+        /** @var array{id: int, email: string}|null $user */
+        $user = query('users')->select()->where('email = ?', 'alex@orbit.test')->first();
+
+        $this->assertNotNull($user);
+
+        /** @var \Tempest\Database\Builder\QueryBuilders\SelectQueryBuilder<array{user_id: int}> $pivot */
+        $pivot = query('friend_group')->select();
+
+        $rows = $pivot->all();
+
+        $this->assertNotEmpty($rows);
+
+        foreach ($rows as $row) {
+            $this->assertSame($user['id'], $row['user_id'], 'Pivot row must carry user_id');
+        }
     }
 
     private function itemFor(FriendList $list, string $name): ?FriendListItem

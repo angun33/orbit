@@ -18,8 +18,10 @@ final class CreateFriendGroupTable implements MigratesUp, MigratesDown
     public function up(): QueryStatement
     {
         return new CreateTableStatement('friend_group')
+            ->primary()
             ->belongsTo('friend_group.friend_id', 'friends.id', onDelete: OnDelete::CASCADE)
-            ->belongsTo('friend_group.group_id', 'groups.id', onDelete: OnDelete::CASCADE);
+            ->belongsTo('friend_group.group_id', 'groups.id', onDelete: OnDelete::CASCADE)
+            ->belongsTo('friend_group.user_id', 'users.id');
     }
 
     public function down(): QueryStatement
