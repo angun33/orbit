@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Domain;
+namespace App\Features\FriendList\Domain;
 
-use Tempest\Database\IsDatabaseModel;
+use Tempest\Database\PrimaryKey;
 use Tempest\DateTime\DateTime;
 
 final class User
 {
-    use IsDatabaseModel;
+    public PrimaryKey $id;
 
     public function __construct(
         public string $name,

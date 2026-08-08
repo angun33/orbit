@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\FriendList;
+namespace App\Features\FriendList;
 
-use App\Domain\Friend;
+use App\Features\FriendList\Domain\Friend;
 
 final readonly class FriendListItem
 {

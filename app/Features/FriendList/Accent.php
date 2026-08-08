@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Domain;
+namespace App\Features\FriendList;
+
+use App\Features\FriendList\Domain\Friend;
 
 /**
  * Maps a friend's stored accent token to a set of Tailwind class names.

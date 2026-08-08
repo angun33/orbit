@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace App\Domain;
+namespace App\Features\FriendList\Domain;
 
 use Tempest\Database\BelongsToMany;
-use Tempest\Database\IsDatabaseModel;
+use Tempest\Database\PrimaryKey;
 use Tempest\DateTime\DateTime;
 
 final class Friend
 {
-    use IsDatabaseModel;
+    public PrimaryKey $id;
 
     public ?User $user = null;
 
-    /** @var \App\Domain\Group[] */
+    /** @var \App\Features\FriendList\Domain\Group[] */
     #[BelongsToMany(pivot: 'friend_group')]
     public array $groups = [];
 
-    /** @var \App\Domain\Note[] */
+    /** @var \App\Features\FriendList\Domain\Note[] */
     public array $notes = [];
 
-    /** @var \App\Domain\Fact[] */
+    /** @var \App\Features\FriendList\Domain\Fact[] */
     public array $facts = [];
 
     public function __construct(

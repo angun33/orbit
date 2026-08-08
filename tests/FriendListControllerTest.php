@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use App\FriendList\FriendList;
-use App\FriendList\FriendListItem;
-use App\FriendList\FriendListService;
+use App\Features\FriendList\FriendList;
+use App\Features\FriendList\FriendListItem;
+use App\Features\FriendList\GetFriendList;
 use App\Seeders\AppSeeder;
 use PHPUnit\Framework\Attributes\PreCondition;
 use PHPUnit\Framework\Attributes\Test;
@@ -63,7 +63,7 @@ final class FriendListControllerTest extends IntegrationTestCase
     #[Test]
     public function friend_without_notes_has_no_last_contact_hint(): void
     {
-        $list = $this->container->get(FriendListService::class)->list();
+        $list = $this->container->get(GetFriendList::class)();
 
         $grace = $this->itemFor($list, 'Grace Kim');
         $chloe = $this->itemFor($list, 'Chloe Nguyen');
@@ -75,7 +75,7 @@ final class FriendListControllerTest extends IntegrationTestCase
     #[Test]
     public function ungrouped_friends_end_up_in_the_ungrouped_section(): void
     {
-        $list = $this->container->get(FriendListService::class)->list();
+        $list = $this->container->get(GetFriendList::class)();
 
         $ungrouped = null;
 

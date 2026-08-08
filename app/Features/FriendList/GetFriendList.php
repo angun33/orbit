@@ -2,34 +2,31 @@
 
 declare(strict_types=1);
 
-namespace App\FriendList;
+namespace App\Features\FriendList;
 
-use App\Domain\Accent;
-use App\Domain\Friend;
-use App\Domain\Group;
-use App\Domain\Note;
+use App\Features\FriendList\Domain\Friend;
+use App\Features\FriendList\Domain\Group;
+use App\Features\FriendList\Domain\Note;
+use App\Features\FriendList\Domain\Repositories\FriendRepository;
+use App\Features\FriendList\Domain\Repositories\GroupRepository;
 use Tempest\DateTime\DateTime;
 
 use function Tempest\Support\arr;
 
-final readonly class FriendListService
+final readonly class GetFriendList
 {
-    public function list(): FriendList
-    {
-        /** @var list<Friend> $friends */
-        $friends = Friend::select()
-            ->with('groups', 'notes')
-            ->orderBy('friends.name')
-            ->all();
+    public function __construct(
+        private FriendRepository $friends,
+        private GroupRepository $groups,
+    ) {}
 
-        /** @var list<Group> $groups */
-        $groups = Group::select()
-            ->orderBy('name')
-            ->all();
+    public function __invoke(): FriendList
+    {
+        $friends = $this->friends->all();
 
         $sections = [];
 
-        foreach ($groups as $group) {
+        foreach ($this->groups->all() as $group) {
             $items = [];
 
             foreach ($friends as $friend) {

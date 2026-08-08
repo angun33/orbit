@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Seeders;
 
-use App\Domain\Fact;
-use App\Domain\Friend;
-use App\Domain\Group;
-use App\Domain\Note;
-use App\Domain\User;
+use App\Features\FriendList\Domain\Fact;
+use App\Features\FriendList\Domain\Friend;
+use App\Features\FriendList\Domain\Group;
+use App\Features\FriendList\Domain\Note;
+use App\Features\FriendList\Domain\User;
 use Tempest\Database\DatabaseSeeder;
 use Tempest\DateTime\DateTime;
 use UnitEnum;

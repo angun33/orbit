@@ -1,6 +1,6 @@
 <?php
 /**
- * @var \App\FriendList\FriendList $list
+ * @var \App\Features\FriendList\FriendList $list
  */
 ?>
 
