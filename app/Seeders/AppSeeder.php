@@ -237,11 +237,12 @@ final class AppSeeder implements DatabaseSeeder
 
         foreach ($notes as $note) {
             [$body, $daysAgo] = $note;
+            $deleted = $note[2] ?? false;
             $createdAt = $now->minusDays($daysAgo);
             $noteModel = new Note(body: $body, created_at: $createdAt, updated_at: $createdAt);
             $noteModel->user = $user;
             $noteModel->friend = $friend;
-            $noteModel->deleted_at = $note[2] ?? false ? $now : null;
+            $noteModel->deleted_at = $deleted ? $now : null;
 
             query(Note::class)
                 ->insert($noteModel)
