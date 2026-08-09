@@ -1,4 +1,8 @@
 <?php
+use App\Features\FriendList\FriendListController;
+
+use function Tempest\Router\uri;
+
 /**
  * @var \App\Features\FriendProfile\FriendProfile $profile
  */
@@ -9,7 +13,7 @@
         {{-- Hero header on an accent wash --}}
         <section class="px-4 pt-6 pb-8 bg-gradient-to-b {{ $profile->accent['soft'] }} to-transparent">
             <div class="flex items-center gap-3">
-                <a href="/" class="btn btn-circle btn-ghost btn-sm" aria-label="Back to friends">‹</a>
+                <a href="{{ uri(FriendListController::class) }}" class="btn btn-circle btn-ghost btn-sm" aria-label="Back to friends">‹</a>
                 <div class="avatar avatar-placeholder">
                     <div class="w-14 rounded-full text-white {{ $profile->accent['solid'] }} text-lg font-bold shadow-lg">{{ $profile->initials() }}</div>
                 </div>

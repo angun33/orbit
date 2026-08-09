@@ -1,4 +1,8 @@
 <?php
+use App\Features\FriendProfile\FriendProfileController;
+
+use function Tempest\Router\uri;
+
 /**
  * @var \App\Features\FriendList\FriendList $list
  */
@@ -15,7 +19,7 @@
             <div :foreach="$list->sections as $section" class="mt-4">
                 <h2 class="font-semibold text-xs uppercase tracking-wider text-base-content/50 px-1">{{ $section->name ?? 'Ungrouped' }}</h2>
                 <div :foreach="$section->friends as $item" class="mt-2">
-                    <a href="/friends/{{ $item->friend->id }}" class="block">
+                    <a href="{{ uri(FriendProfileController::class, id: $item->friend->id) }}" class="block">
                         <div class="card bg-base-200 border border-base-300 shadow-sm">
                             <div class="card-body p-3 flex-row items-center gap-3">
                                 <div class="avatar avatar-placeholder">
