@@ -24,8 +24,7 @@
 
         <section class="px-4 -mt-3 space-y-4">
             {{-- Lifetime summary --}}
-            <div class="card bg-gradient-to-br {{ $profile->accent['soft'] }} to-base-200 shadow-sm overflow-hidden">
-                <div class="h-1 {{ $profile->accent['solid'] }}"></div>
+            <div class="card bg-gradient-to-br {{ $profile->accent['soft'] }} to-base-200 border {{ $profile->accent['border'] }} shadow-sm overflow-hidden">
                 <div class="card-body p-4">
                     <div class="flex items-center gap-2">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/50">Lifetime summary</h2>
@@ -52,8 +51,8 @@
 
             {{-- Notes, newest first --}}
             <div class="pb-10">
-                <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-base-content/50 px-1">
-                    <span class="w-1 h-3.5 rounded {{ $profile->accent['solid'] }}"></span>Notes
+                <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-1 {{ $profile->accent['text'] }}">
+                    <span class="w-1 h-3.5 rounded {{ $profile->accent['dot'] }}"></span>Notes
                 </h2>
                 <div class="mt-2 space-y-2" :if="$profile->notes !== []">
                     <div :foreach="$profile->notes as $item" class="card bg-base-200 border border-base-300 shadow-sm">

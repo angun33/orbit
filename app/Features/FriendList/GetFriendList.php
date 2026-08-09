@@ -10,8 +10,6 @@ use App\Features\FriendList\Domain\Note;
 use App\Features\FriendList\Domain\Repositories\FriendRepository;
 use App\Features\FriendList\Domain\Repositories\GroupRepository;
 
-use function Tempest\Support\arr;
-
 final readonly class GetFriendList
 {
     public function __construct(
@@ -80,17 +78,12 @@ final readonly class GetFriendList
 
     private function lastContact(Friend $friend): ?string
     {
-        $notes = arr($friend->notes)
-            ->filter(fn (Note $note): bool => $note->deleted_at === null)
-            ->sortByCallback(fn (Note $a, Note $b): int => $b->created_at->getTimestamp()->getSeconds() <=> $a->created_at->getTimestamp()->getSeconds());
+        $notes = Note::liveNewestFirst($friend->notes);
 
-        if ($notes->isEmpty()) {
+        if ($notes === []) {
             return null;
         }
 
-        /** @var Note $latest */
-        $latest = $notes->first();
-
-        return RelativeTime::format($latest->created_at);
+        return RelativeTime::format($notes[0]->created_at);
     }
 }

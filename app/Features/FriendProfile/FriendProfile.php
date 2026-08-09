@@ -10,7 +10,7 @@ use App\Features\FriendList\Initials;
 final readonly class FriendProfile
 {
     /**
-     * @param array{solid: string, soft: string, text: string, dot: string} $accent
+     * @param array{solid: string, soft: string, text: string, dot: string, border: string} $accent
      * @param list<ProfileNote> $notes
      */
     public function __construct(

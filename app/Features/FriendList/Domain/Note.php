@@ -21,4 +21,18 @@ final class Note
         public DateTime $updated_at,
         public ?DateTime $deleted_at = null,
     ) {}
+
+    /**
+     * @param array<Note> $notes
+     *
+     * @return list<Note>
+     */
+    public static function liveNewestFirst(array $notes): array
+    {
+        $live = array_values(array_filter($notes, fn (Note $note): bool => $note->deleted_at === null));
+
+        usort($live, fn (Note $a, Note $b): int => $b->created_at->compare($a->created_at)->value);
+
+        return $live;
+    }
 }

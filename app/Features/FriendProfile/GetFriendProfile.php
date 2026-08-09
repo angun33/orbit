@@ -10,8 +10,6 @@ use App\Features\FriendList\Domain\Note;
 use App\Features\FriendList\Domain\Repositories\FriendRepository;
 use App\Features\FriendList\RelativeTime;
 
-use function Tempest\Support\arr;
-
 final readonly class GetFriendProfile
 {
     public function __construct(
@@ -38,15 +36,12 @@ final readonly class GetFriendProfile
      */
     private function notes(Friend $friend): array
     {
-        return array_values(
-            arr($friend->notes)
-                ->filter(fn (Note $note): bool => $note->deleted_at === null)
-                ->sortByCallback(fn (Note $a, Note $b): int => $b->created_at->getTimestamp()->getSeconds() <=> $a->created_at->getTimestamp()->getSeconds())
-                ->map(fn (Note $note): ProfileNote => new ProfileNote(
-                    note: $note,
-                    time: RelativeTime::format($note->created_at),
-                ))
-                ->toArray(),
+        return array_map(
+            fn (Note $note): ProfileNote => new ProfileNote(
+                note: $note,
+                time: RelativeTime::format($note->created_at),
+            ),
+            Note::liveNewestFirst($friend->notes),
         );
     }
 }
