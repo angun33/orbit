@@ -44,9 +44,10 @@ final class AppSeeder implements DatabaseSeeder
                 ['Relationship', 'Friend'],
             ],
             notes: [
+                ['Drafted a birthday message for the park run — deleted it, will just call her.', 1, true],
                 ['Closing went through — house-warming gift should be a floor lamp, she has been sending links.', 3],
-                ['Back to half-marathon training. First long run this weekend, knee feels fine.',                 7],
-                ['Her pitch won at work — she is leading the new design system.',                                 14],
+                ['Back to half-marathon training. First long run this weekend, knee feels fine.', 7],
+                ['Her pitch won at work — she is leading the new design system.', 14],
             ],
         );
 
@@ -138,6 +139,7 @@ final class AppSeeder implements DatabaseSeeder
             accent: 'red',
             groups: [],
             summary: 'Best friend since school, chaos personified. Getting married next spring — I am best man.',
+            ai_generated: false,
             facts: [
                 ['Born',         'Jul 30, 1991'],
                 ['Met',          '2003 · school'],
@@ -179,7 +181,7 @@ final class AppSeeder implements DatabaseSeeder
     /**
      * @param list<Group> $groups
      * @param list<array{0: string, 1: string}> $facts
-     * @param list<array{0: string, 1: int}> $notes note body + age in days
+     * @param list<array{0: string, 1: int, 2?: bool}> $notes note body + age in days + soft-deleted flag
      */
     private function friend(
         string|UnitEnum|null $database,
@@ -192,13 +194,14 @@ final class AppSeeder implements DatabaseSeeder
         array $facts,
         array $notes,
         bool $archived = false,
+        bool $ai_generated = true,
     ): void {
         $friend = new Friend(
             name: $name,
             accent: $accent,
             created_at: $now,
             summary: $summary,
-            summary_generated_at: $now,
+            summary_generated_at: $ai_generated ? $now : null,
             archived_at: $archived ? $now : null,
         );
         $friend->user = $user;
@@ -232,14 +235,16 @@ final class AppSeeder implements DatabaseSeeder
                 ->execute();
         }
 
-        foreach ($notes as [$body, $daysAgo]) {
+        foreach ($notes as $note) {
+            [$body, $daysAgo] = $note;
             $createdAt = $now->minusDays($daysAgo);
-            $note = new Note(body: $body, created_at: $createdAt, updated_at: $createdAt);
-            $note->user = $user;
-            $note->friend = $friend;
+            $noteModel = new Note(body: $body, created_at: $createdAt, updated_at: $createdAt);
+            $noteModel->user = $user;
+            $noteModel->friend = $friend;
+            $noteModel->deleted_at = $note[2] ?? false ? $now : null;
 
             query(Note::class)
-                ->insert($note)
+                ->insert($noteModel)
                 ->onDatabase($database)
                 ->execute();
         }

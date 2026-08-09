@@ -19,11 +19,6 @@ final readonly class FriendListItem
 
     public function initials(): string
     {
-        $parts = preg_split('/\s+/', trim($this->friend->name)) ?: [];
-
-        return implode('', array_map(
-            fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)),
-            array_slice($parts, 0, 2),
-        ));
+        return Initials::from($this->friend->name);
     }
 }

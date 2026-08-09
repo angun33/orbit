@@ -1,0 +1,70 @@
+<?php
+/**
+ * @var \App\Features\FriendProfile\FriendProfile $profile
+ */
+?>
+
+<x-base :title="$profile->friend->name">
+    <main class="mx-auto w-full max-w-md min-h-dvh">
+        {{-- Hero header on an accent wash --}}
+        <section class="px-4 pt-6 pb-8 bg-gradient-to-b {{ $profile->accent['soft'] }} to-transparent">
+            <div class="flex items-center gap-3">
+                <a href="/" class="btn btn-circle btn-ghost btn-sm" aria-label="Back to friends">‹</a>
+                <div class="avatar avatar-placeholder">
+                    <div class="w-14 rounded-full text-white {{ $profile->accent['solid'] }} text-lg font-bold shadow-lg">{{ $profile->initials() }}</div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-xl font-bold truncate">{{ $profile->friend->name }}</h1>
+                    <div class="flex flex-wrap gap-1.5 mt-1" :if="$profile->friend->groups !== []">
+                        <span :foreach="$profile->friend->groups as $group" class="badge badge-sm {{ $profile->accent['solid'] }} text-white border-0">{{ $group->name }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="px-4 -mt-3 space-y-4">
+            {{-- Lifetime summary --}}
+            <div class="card bg-gradient-to-br {{ $profile->accent['soft'] }} to-base-200 shadow-sm overflow-hidden">
+                <div class="h-1 {{ $profile->accent['solid'] }}"></div>
+                <div class="card-body p-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/50">Lifetime summary</h2>
+                        <span :if="$profile->friend->summary_generated_at !== null" class="badge badge-primary badge-xs ml-auto">AI-generated</span>
+                    </div>
+                    <p class="text-sm leading-relaxed mt-2">{{ $profile->friend->summary }}</p>
+                </div>
+            </div>
+
+            {{-- Structured facts --}}
+            <div class="card bg-base-200 border border-base-300">
+                <div class="card-body p-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/50">Facts</h2>
+                    <dl class="divide-y divide-base-300 mt-1">
+                        <div :foreach="$profile->friend->facts as $fact" class="flex items-baseline justify-between gap-4 py-1.5">
+                            <dt class="flex items-center gap-2 text-xs text-base-content/60 shrink-0">
+                                <span class="w-2 h-2 rounded-full {{ $profile->accent['dot'] }}"></span>{{ $fact->key }}
+                            </dt>
+                            <dd class="text-sm font-medium text-right">{{ $fact->value }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            {{-- Notes, newest first --}}
+            <div class="pb-10">
+                <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-base-content/50 px-1">
+                    <span class="w-1 h-3.5 rounded {{ $profile->accent['solid'] }}"></span>Notes
+                </h2>
+                <div class="mt-2 space-y-2" :if="$profile->notes !== []">
+                    <div :foreach="$profile->notes as $item" class="card bg-base-200 border border-base-300 shadow-sm">
+                        <div class="card-body p-3">
+                            <p class="text-sm whitespace-pre-wrap">{{ $item->note->body }}</p>
+                            <p class="text-[0.65rem] text-base-content/40 mt-1">{{ $item->time }}</p>
+                        </div>
+                    </div>
+                </div>
+                <p :else class="px-1 mt-2 text-sm text-base-content/50">No notes yet.</p>
+            </div>
+        </section>
+    </main>
+</x-base>
