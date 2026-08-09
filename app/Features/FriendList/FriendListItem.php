@@ -8,12 +8,9 @@ use App\Features\FriendList\Domain\Friend;
 
 final readonly class FriendListItem
 {
-    /**
-     * @param array{solid: string, soft: string, text: string, dot: string, border: string} $accent
-     */
     public function __construct(
         public Friend $friend,
-        public array $accent,
+        public Accent $accent,
         public ?string $lastContact,
     ) {}
 

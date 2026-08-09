@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Features\FriendList\Domain\Friend;
 use App\Features\FriendProfile\FriendProfile;
 use App\Features\FriendProfile\GetFriendProfile;
 use App\Seeders\AppSeeder;
@@ -154,6 +155,22 @@ final class FriendProfileControllerTest extends IntegrationTestCase
                 $this->assertSame([], $profile->notes);
             })
             ->assertSee('No notes yet.');
+    }
+
+    #[Test]
+    public function friend_without_summary_has_no_summary_card(): void
+    {
+        $chloe = $this->friend('Chloe Nguyen');
+
+        query(Friend::class)
+            ->update(summary: null)
+            ->whereField('id', $chloe['id'])
+            ->execute();
+
+        $this->http
+            ->get("/friends/{$chloe['id']}")
+            ->assertOk()
+            ->assertNotSee('Lifetime summary');
     }
 
     /** @return array{id: int, name: string} */

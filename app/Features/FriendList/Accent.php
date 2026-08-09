@@ -7,13 +7,12 @@ namespace App\Features\FriendList;
 use App\Features\FriendList\Domain\Friend;
 
 /**
- * Maps a friend's stored accent token to a set of Tailwind class names.
+ * The data-driven Tailwind class set for a friend's accent colour.
  *
- * The accent is data-driven (stored on the friend, never hardcoded in views)
- * and expanded here so every colour variant stays discoverable by the
- * Tailwind JIT compiler in source files.
+ * Classes are expanded here so every colour variant stays discoverable by
+ * the Tailwind JIT compiler in source files.
  */
-final class Accent
+final readonly class Accent
 {
     /**
      * @var array<string, array{solid: string, soft: string, text: string, dot: string, border: string}>
@@ -33,19 +32,23 @@ final class Accent
         'red' => ['solid' => 'bg-red-500', 'soft' => 'from-red-500/10', 'text' => 'text-red-600', 'dot' => 'bg-red-500', 'border' => 'border-red-500'],
     ];
 
-    /**
-     * @return array{solid: string, soft: string, text: string, dot: string, border: string}
-     */
-    public static function classes(string $token): array
+    public function __construct(
+        public string $solid,
+        public string $soft,
+        public string $text,
+        public string $dot,
+        public string $border,
+    ) {}
+
+    public static function forFriend(Friend $friend): self
     {
-        return self::MAP[$token] ?? self::MAP['emerald'];
+        return self::from($friend->accent);
     }
 
-    /**
-     * @return array{solid: string, soft: string, text: string, dot: string, border: string}
-     */
-    public static function forFriend(Friend $friend): array
+    public static function from(string $token): self
     {
-        return self::classes($friend->accent);
+        $classes = self::MAP[$token] ?? self::MAP['emerald'];
+
+        return new self(...$classes);
     }
 }

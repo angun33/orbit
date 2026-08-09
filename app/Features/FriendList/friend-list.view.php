@@ -23,7 +23,7 @@ use function Tempest\Router\uri;
                         <div class="card bg-base-200 border border-base-300 shadow-sm">
                             <div class="card-body p-3 flex-row items-center gap-3">
                                 <div class="avatar avatar-placeholder">
-                                    <div class="w-12 rounded-full text-white {{ $item->accent['solid'] }} text-sm font-bold">{{ $item->initials() }}</div>
+                                    <div class="w-12 rounded-full text-white {{ $item->accent->solid }} text-sm font-bold">{{ $item->initials() }}</div>
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="font-semibold truncate">{{ $item->friend->name }}</p>
