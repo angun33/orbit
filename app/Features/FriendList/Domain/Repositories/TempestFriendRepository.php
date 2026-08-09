@@ -15,14 +15,13 @@ final readonly class TempestFriendRepository implements FriendRepository
 {
     public function all(): array
     {
-        /** @var list<Friend> $friends */
-        $friends = $this
-            ->select()
-            ->with('groups', 'notes')
-            ->orderBy('friends.name')
-            ->all();
-
-        return $friends;
+        return array_values(
+            $this
+                ->select()
+                ->with('groups', 'notes')
+                ->orderBy('friends.name')
+                ->all(),
+        );
     }
 
     /** @return SelectQueryBuilder<Friend> */

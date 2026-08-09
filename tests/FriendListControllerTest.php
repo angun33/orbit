@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Features\FriendList\Domain\Group;
 use App\Features\FriendList\FriendList;
 use App\Features\FriendList\FriendListItem;
 use App\Features\FriendList\GetFriendList;
 use App\Seeders\AppSeeder;
 use PHPUnit\Framework\Attributes\PreCondition;
 use PHPUnit\Framework\Attributes\Test;
+use Tempest\Database\Exceptions\QueryWasInvalid;
+use Tempest\View\View;
+use Tempest\View\ViewRenderer;
 
 use function Tempest\Database\query;
 
@@ -159,6 +163,133 @@ final class FriendListControllerTest extends IntegrationTestCase
         $pivot = query('friend_group')->select()->where('friend_id = ?', $liam['id']);
 
         $this->assertSame([], $pivot->all(), 'A friend with zero groups must have no pivot rows');
+    }
+
+    #[Test]
+    public function friend_items_carry_their_group_memberships(): void
+    {
+        $list = $this->container->get(GetFriendList::class)();
+
+        $chloe = $this->itemFor($list, 'Chloe Nguyen');
+        $liam = $this->itemFor($list, 'Liam Walker');
+
+        $this->assertNotNull($chloe);
+        $this->assertNotNull($liam);
+
+        $this->assertEqualsCanonicalizing(
+            ['Work', 'Running'],
+            array_map(fn (Group $group): string => $group->name, $chloe->friend->groups),
+            'A multi-group friend must carry every membership',
+        );
+
+        $this->assertSame([], $liam->friend->groups, 'A friend in zero groups must carry none');
+    }
+
+    #[Test]
+    public function friend_cards_render_their_group_memberships(): void
+    {
+        $html = $this->renderList();
+
+        $chloe = $this->cardFor($html, 'Chloe Nguyen');
+        $liam = $this->cardFor($html, 'Liam Walker');
+
+        $this->assertStringContainsString(
+            '<span class="badge badge-ghost badge-xs">Work</span>',
+            $chloe,
+            'A multi-group card must render each of its memberships as a chip',
+        );
+
+        $this->assertStringContainsString('<span class="badge badge-ghost badge-xs">Running</span>', $chloe);
+
+        $this->assertStringNotContainsString(
+            'class="badge badge-ghost badge-xs"',
+            $liam,
+            'A zero-group card must render no membership chips',
+        );
+    }
+
+    #[Test]
+    public function friend_cards_render_no_last_contact_hint_without_notes(): void
+    {
+        $html = $this->renderList();
+
+        $grace = $this->cardFor($html, 'Grace Kim');
+        $chloe = $this->cardFor($html, 'Chloe Nguyen');
+
+        $this->assertStringNotContainsString('Talked', $grace, 'A friend with no notes must render no last-contact hint');
+        $this->assertStringContainsString('Talked', $chloe);
+    }
+
+    #[Test]
+    public function seeded_friends_carry_a_summary_generated_at(): void
+    {
+        /** @var array{summary_generated_at: string|null}|null $chloe */
+        $chloe = query('friends')->select()->where('name = ?', 'Chloe Nguyen')->first();
+
+        $this->assertNotNull($chloe);
+        $this->assertNotNull($chloe['summary_generated_at'], 'A friend with a summary must carry its generation timestamp');
+    }
+
+    #[Test]
+    public function a_friend_cannot_join_the_same_group_twice(): void
+    {
+        /** @var array{id: int, user_id: int, name: string}|null $chloe */
+        $chloe = query('friends')->select()->where('name = ?', 'Chloe Nguyen')->first();
+
+        /** @var array{id: int, name: string}|null $work */
+        $work = query('groups')->select()->where('name = ?', 'Work')->first();
+
+        $this->assertNotNull($chloe);
+        $this->assertNotNull($work);
+
+        $this->expectException(QueryWasInvalid::class);
+
+        query('friend_group')
+            ->insert([
+                'friend_id' => $chloe['id'],
+                'group_id' => $work['id'],
+                'user_id' => $chloe['user_id'],
+            ])
+            ->execute();
+    }
+
+    private function renderList(): string
+    {
+        $response = $this->http->get('/')->assertOk();
+
+        /** @var View $body */
+        $body = $response->body;
+
+        $this->assertInstanceOf(View::class, $body);
+
+        return $this->container->get(ViewRenderer::class)->render($body);
+    }
+
+    /**
+     * Returns the card markup containing the given friend name, bounded at the
+     * opening of the next card so a single card can be inspected in isolation.
+     */
+    private function cardFor(string $html, string $name): string
+    {
+        $namePos = strpos($html, $name);
+
+        if ($namePos === false) {
+            $this->fail("No card found for [{$name}]");
+        }
+
+        $start = strrpos(substr($html, 0, $namePos), '<div class="card ');
+
+        if ($start === false) {
+            $this->fail("No card opening found for [{$name}]");
+        }
+
+        $next = strpos($html, '<div class="card ', $start + 1);
+
+        if ($next === false) {
+            return substr($html, $start);
+        }
+
+        return substr($html, $start, $next - $start);
     }
 
     private function itemFor(FriendList $list, string $name): ?FriendListItem
