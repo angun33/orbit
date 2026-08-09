@@ -190,16 +190,34 @@ final class FriendListControllerTest extends IntegrationTestCase
     {
         $html = $this->renderList();
 
-        $this->assertStringContainsString(
-            '<span class="badge badge-ghost badge-xs">Running</span>',
-            $html,
-            'A multi-group card must render its memberships as chips',
-        );
+        $chloe = $this->cardFor($html, 'Chloe Nguyen');
+        $liam = $this->cardFor($html, 'Liam Walker');
 
         $this->assertStringContainsString(
             '<span class="badge badge-ghost badge-xs">Work</span>',
-            $html,
+            $chloe,
+            'A multi-group card must render each of its memberships as a chip',
         );
+
+        $this->assertStringContainsString('<span class="badge badge-ghost badge-xs">Running</span>', $chloe);
+
+        $this->assertStringNotContainsString(
+            'class="badge badge-ghost badge-xs"',
+            $liam,
+            'A zero-group card must render no membership chips',
+        );
+    }
+
+    #[Test]
+    public function friend_cards_render_no_last_contact_hint_without_notes(): void
+    {
+        $html = $this->renderList();
+
+        $grace = $this->cardFor($html, 'Grace Kim');
+        $chloe = $this->cardFor($html, 'Chloe Nguyen');
+
+        $this->assertStringNotContainsString('Talked', $grace, 'A friend with no notes must render no last-contact hint');
+        $this->assertStringContainsString('Talked', $chloe);
     }
 
     #[Test]
@@ -245,6 +263,33 @@ final class FriendListControllerTest extends IntegrationTestCase
         $this->assertInstanceOf(View::class, $body);
 
         return $this->container->get(ViewRenderer::class)->render($body);
+    }
+
+    /**
+     * Returns the card markup containing the given friend name, bounded at the
+     * opening of the next card so a single card can be inspected in isolation.
+     */
+    private function cardFor(string $html, string $name): string
+    {
+        $namePos = strpos($html, $name);
+
+        if ($namePos === false) {
+            $this->fail("No card found for [{$name}]");
+        }
+
+        $start = strrpos(substr($html, 0, $namePos), '<div class="card ');
+
+        if ($start === false) {
+            $this->fail("No card opening found for [{$name}]");
+        }
+
+        $next = strpos($html, '<div class="card ', $start + 1);
+
+        if ($next === false) {
+            return substr($html, $start);
+        }
+
+        return substr($html, $start, $next - $start);
     }
 
     private function itemFor(FriendList $list, string $name): ?FriendListItem
