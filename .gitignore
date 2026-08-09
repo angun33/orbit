@@ -10,6 +10,7 @@ vendor/
 log/
 *.local.config.php
 *.dev.config.php
+/tests/testing.sqlite
 
 vite-tempest
 public/build/
