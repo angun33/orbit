@@ -137,11 +137,28 @@ final class FriendListControllerTest extends IntegrationTestCase
 
         $rows = $pivot->all();
 
-        $this->assertNotEmpty($rows);
+        // Chloe (work+running), Ben (running), Amelia (work),
+        // Isla (university), Grace (family): six memberships in total.
+        $this->assertCount(6, $rows);
 
         foreach ($rows as $row) {
-            $this->assertSame($user['id'], $row['user_id'], 'Pivot row must carry user_id');
+            $this->assertNotNull($row['user_id'], 'Pivot row must carry a non-null user_id');
+            $this->assertSame($user['id'], $row['user_id'], 'Pivot row must carry the seeded user_id');
         }
+    }
+
+    #[Test]
+    public function friend_without_groups_has_no_pivot_rows(): void
+    {
+        /** @var array{id: int, name: string}|null $liam */
+        $liam = query('friends')->select()->where('name = ?', 'Liam Walker')->first();
+
+        $this->assertNotNull($liam);
+
+        /** @var \Tempest\Database\Builder\QueryBuilders\SelectQueryBuilder<array{friend_id: int}> $pivot */
+        $pivot = query('friend_group')->select()->where('friend_id = ?', $liam['id']);
+
+        $this->assertSame([], $pivot->all(), 'A friend with zero groups must have no pivot rows');
     }
 
     private function itemFor(FriendList $list, string $name): ?FriendListItem
