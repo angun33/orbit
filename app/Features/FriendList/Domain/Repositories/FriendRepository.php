@@ -12,4 +12,6 @@ interface FriendRepository
      * @return list<Friend>
      */
     public function all(): array;
+
+    public function find(int $id): ?Friend;
 }

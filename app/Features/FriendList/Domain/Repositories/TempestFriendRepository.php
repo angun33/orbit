@@ -24,6 +24,16 @@ final readonly class TempestFriendRepository implements FriendRepository
         );
     }
 
+    public function find(int $id): ?Friend
+    {
+        // @mago-ignore analysis:mixed-return-statement
+        return $this
+            ->select()
+            ->with('groups', 'facts', 'notes')
+            ->whereField('id', $id)
+            ->first();
+    }
+
     /** @return SelectQueryBuilder<Friend> */
     private function select(): SelectQueryBuilder
     {
