@@ -198,6 +198,7 @@ final class AppSeeder implements DatabaseSeeder
             accent: $accent,
             created_at: $now,
             summary: $summary,
+            summary_generated_at: $now,
             archived_at: $archived ? $now : null,
         );
         $friend->user = $user;

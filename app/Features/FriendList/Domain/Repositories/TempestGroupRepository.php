@@ -15,13 +15,12 @@ final readonly class TempestGroupRepository implements GroupRepository
 {
     public function all(): array
     {
-        /** @var list<Group> $groups */
-        $groups = $this
-            ->select()
-            ->orderBy('name')
-            ->all();
-
-        return $groups;
+        return array_values(
+            $this
+                ->select()
+                ->orderBy('name')
+                ->all(),
+        );
     }
 
     /** @return SelectQueryBuilder<Group> */

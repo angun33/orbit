@@ -59,8 +59,6 @@ halstead = { enabled = false }
 strict-behavior = { enabled = false }
 no-redundant-use = { enabled = true }
 no-redundant-math = { enabled = false }
-no-redundant-variable = { enabled = false }
-inline-variable-return = { enabled = false }
 no-nested-ternary = { enabled = false }
 no-empty-catch-clause = { enabled = false }
 no-empty-comment = { enabled = false }

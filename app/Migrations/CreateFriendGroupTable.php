@@ -21,7 +21,8 @@ final class CreateFriendGroupTable implements MigratesUp, MigratesDown
             ->primary()
             ->belongsTo('friend_group.friend_id', 'friends.id', onDelete: OnDelete::CASCADE)
             ->belongsTo('friend_group.group_id', 'groups.id', onDelete: OnDelete::CASCADE)
-            ->belongsTo('friend_group.user_id', 'users.id');
+            ->belongsTo('friend_group.user_id', 'users.id')
+            ->unique('friend_id', 'group_id');
     }
 
     public function down(): QueryStatement
