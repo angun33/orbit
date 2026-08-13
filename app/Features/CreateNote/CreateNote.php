@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Features\CreateNote;
 
 use App\Features\FriendList\Domain\Friend;
-use App\Features\FriendList\Domain\Note;
 use App\Features\FriendList\Domain\Repositories\FriendRepository;
 use App\Features\FriendList\Domain\Repositories\NoteRepository;
 use App\Features\FriendList\Domain\Repositories\UserRepository;
-use App\Features\FriendList\RelativeTime;
 use App\Features\FriendProfile\ProfileNote;
 
 final readonly class CreateNote
@@ -50,7 +48,7 @@ final readonly class CreateNote
 
         $note = $this->notes->create($friend, $user, $body);
 
-        return CreatedNote::created($this->item($note));
+        return CreatedNote::created(ProfileNote::from($note));
     }
 
     private function update(Friend $friend, string $body, int $noteId, ?int $updatedAt): CreatedNote
@@ -62,14 +60,6 @@ final readonly class CreateNote
             return CreatedNote::nothing();
         }
 
-        return CreatedNote::updated($this->item($this->notes->update($note, $body)));
-    }
-
-    private function item(Note $note): ProfileNote
-    {
-        return new ProfileNote(
-            note: $note,
-            time: RelativeTime::format($note->created_at),
-        );
+        return CreatedNote::updated(ProfileNote::from($this->notes->update($note, $body)));
     }
 }

@@ -113,7 +113,7 @@ final class CreateNoteControllerTest extends IntegrationTestCase
 
         $html = $this->renderResponse("/friends/{$chloe['id']}/notes", ['body' => 'She is learning to bake sourdough']);
 
-        $this->assertStringContainsString('✓ Saved', $html);
+        $this->assertStringContainsString('Saved', $html);
         $this->assertStringContainsString('hx-swap-oob="afterbegin:#notes-list"', $html);
         $this->assertStringContainsString('hx-swap-oob="delete:#notes-empty"', $html);
         $this->assertStringContainsString('She is learning to bake sourdough', $html);

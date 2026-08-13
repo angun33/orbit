@@ -8,7 +8,6 @@ use App\Features\FriendList\Accent;
 use App\Features\FriendList\Domain\Friend;
 use App\Features\FriendList\Domain\Note;
 use App\Features\FriendList\Domain\Repositories\FriendRepository;
-use App\Features\FriendList\RelativeTime;
 
 final readonly class GetFriendProfile
 {
@@ -37,10 +36,7 @@ final readonly class GetFriendProfile
     private function notes(Friend $friend): array
     {
         return array_map(
-            fn (Note $note): ProfileNote => new ProfileNote(
-                note: $note,
-                time: RelativeTime::format($note->created_at),
-            ),
+            ProfileNote::from(...),
             Note::liveNewestFirst($friend->notes),
         );
     }
