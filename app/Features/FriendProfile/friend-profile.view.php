@@ -1,4 +1,5 @@
 <?php
+use App\Features\CreateNote\CreateNoteController;
 use App\Features\FriendList\FriendListController;
 
 use function Tempest\Router\uri;
@@ -58,15 +59,30 @@ use function Tempest\Router\uri;
                 <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-1 {{ $profile->accent->text }}">
                     <span class="w-1 h-3.5 rounded {{ $profile->accent->dot }}"></span>Notes
                 </h2>
-                <div class="mt-2 space-y-2" :if="$profile->notes !== []">
-                    <div :foreach="$profile->notes as $item" class="card bg-base-200 border border-base-300 shadow-sm">
-                        <div class="card-body p-3">
-                            <p class="text-sm whitespace-pre-wrap">{{ $item->note->body }}</p>
-                            <p class="text-[0.65rem] text-base-content/40 mt-1">{{ $item->time }}</p>
+
+                {{-- Auto-save composer (issue #10) --}}
+                <form class="card bg-base-200 border border-base-300 mt-2">
+                    <div class="card-body p-3">
+                        <div id="composer-status" class="flex items-center gap-2 h-5 text-xs text-base-content/50">
+                            <span class="htmx-indicator text-primary font-medium">Saving…</span>
+                            <span id="composer-status-chip"></span>
                         </div>
+                        <textarea id="note-body" name="body" rows="2" placeholder="Add a note… (auto-saves after a pause)"
+                                  class="textarea textarea-bordered w-full text-sm resize-none mt-1"
+                                  hx-post="{{ uri(CreateNoteController::class, id: $profile->friend->id->value) }}"
+                                  hx-trigger="input changed delay:1500ms"
+                                  hx-target="#composer-status-chip"
+                                  hx-swap="innerHTML"
+                                  hx-indicator="#composer-status"></textarea>
+                        <input type="hidden" id="note-id-field" name="note_id" value=""/>
+                        <input type="hidden" id="updated-at-field" name="updated_at" value=""/>
                     </div>
+                </form>
+
+                <div id="notes-list" class="mt-2 space-y-2" :if="$profile->notes !== []">
+                    <x-note-card :foreach="$profile->notes as $note" :item="$note" :oob="null"/>
                 </div>
-                <p :else class="px-1 mt-2 text-sm text-base-content/50">No notes yet.</p>
+                <p id="notes-empty" :else class="px-1 mt-2 text-sm text-base-content/50">No notes yet.</p>
             </div>
         </section>
     </main>
