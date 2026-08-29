@@ -190,6 +190,44 @@ final class CreateNoteControllerTest extends IntegrationTestCase
         $this->assertStringNotContainsString('afterbegin:#notes-list', $html);
     }
 
+    #[Test]
+    public function clearing_the_composer_keeps_the_note_binding(): void
+    {
+        $chloe = $this->friend('Chloe Nguyen');
+
+        $first = $this->renderResponse("/friends/{$chloe['id']}/notes", ['body' => 'Park run at 7 on Saturday']);
+        $noteId = $this->fieldValue($first, 'note-id-field');
+        $updatedAt = $this->fieldValue($first, 'updated-at-field');
+
+        $this->assertNotSame('', $noteId);
+
+        $cleared = $this->renderResponse("/friends/{$chloe['id']}/notes", [
+            'body' => '   ',
+            'note_id' => $noteId,
+            'updated_at' => $updatedAt,
+        ]);
+        $this->assertSame($noteId, $this->fieldValue($cleared, 'note-id-field'), 'Clearing must keep the note binding');
+        $this->assertSame($updatedAt, $this->fieldValue($cleared, 'updated-at-field'));
+
+        $this->http
+            ->post("/friends/{$chloe['id']}/notes", body: [
+                'body' => 'Park run at 8 on Saturday',
+                'note_id' => $noteId,
+                'updated_at' => $updatedAt,
+            ])
+            ->assertOk();
+
+        /** @var list<array{body: string}> $parkRunNotes */
+        $parkRunNotes = query('notes')
+            ->select()
+            ->where('friend_id = ?', $chloe['id'])
+            ->where('body LIKE ?', 'Park run%')
+            ->all();
+
+        $this->assertCount(1, $parkRunNotes, 'A continuing write must not duplicate the note');
+        $this->assertSame('Park run at 8 on Saturday', $parkRunNotes[0]['body']);
+    }
+
     /** @return array{id: int, name: string} */
     private function friend(string $name): array
     {

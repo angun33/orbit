@@ -22,16 +22,17 @@ final readonly class CreateNote
      * Persists a composer note for a friend.
      *
      * Returns null when the friend does not exist. Writes are idempotent: a
-     * `note_id` (optionally paired with its `updated_at` token) updates that
-     * note in place instead of creating a duplicate, and stale writes — whose
-     * token no longer matches — are discarded.
-     *
-     * @param int|null $updatedAt unix timestamp of the note's `updated_at` as returned by the previous write
+     * `NoteToken` updates that note in place instead of creating a duplicate,
+     * and stale writes — whose token no longer matches — are discarded.
+     * An empty body is never persisted; when it carries a token, the composer
+     * keeps its binding to that note.
      */
-    public function __invoke(int $friendId, string $body, ?int $noteId = null, ?int $updatedAt = null): ?CreatedNote
+    public function __invoke(int $friendId, string $body, ?NoteToken $token = null): ?CreatedNote
     {
         if (trim($body) === '') {
-            return CreatedNote::nothing();
+            return $token !== null
+                ? CreatedNote::unchanged($token)
+                : CreatedNote::nothing();
         }
 
         $friend = $this->friends->find($friendId);
@@ -40,8 +41,8 @@ final readonly class CreateNote
             return null;
         }
 
-        if ($noteId !== null) {
-            return $this->update($friend, $body, $noteId, $updatedAt);
+        if ($token !== null) {
+            return $this->update($friend, $body, $token);
         }
 
         $user = $this->users->first() ?? throw new \RuntimeException('No user to attribute the note to');
@@ -51,12 +52,12 @@ final readonly class CreateNote
         return CreatedNote::created(ProfileNote::from($note));
     }
 
-    private function update(Friend $friend, string $body, int $noteId, ?int $updatedAt): CreatedNote
+    private function update(Friend $friend, string $body, NoteToken $token): CreatedNote
     {
-        $note = $this->notes->findForFriend($noteId, $friend);
+        $note = $this->notes->findForFriend($token->noteId, $friend);
 
         // Unknown note, soft-deleted note or stale token: discard the write.
-        if ($note === null || $note->deleted_at !== null || $updatedAt !== $note->updated_at->getTimestamp()->getSeconds()) {
+        if ($note === null || $note->deleted_at !== null || $token->updatedAt !== $note->updatedAtSeconds()) {
             return CreatedNote::nothing();
         }
 

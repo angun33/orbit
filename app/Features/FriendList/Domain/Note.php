@@ -22,6 +22,11 @@ final class Note
         public ?DateTime $deleted_at = null,
     ) {}
 
+    public function updatedAtSeconds(): int
+    {
+        return $this->updated_at->getTimestamp()->getSeconds();
+    }
+
     /**
      * @param array<Note> $notes
      *

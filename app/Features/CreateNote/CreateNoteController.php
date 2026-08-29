@@ -23,8 +23,7 @@ final readonly class CreateNoteController
         $result = $this->createNote->__invoke(
             friendId: $id,
             body: (string) $request->get('body', ''),
-            noteId: $this->int($request->get('note_id')),
-            updatedAt: $this->int($request->get('updated_at')),
+            token: $this->token($request),
         );
 
         if ($result === null) {
@@ -35,8 +34,22 @@ final readonly class CreateNoteController
             './create-note.response.view.php',
             item: $result->item,
             isNew: $result->isNew,
-            noteId: $result->item?->note->id->value,
-            updatedAt: $result->item?->note->updated_at->getTimestamp()->getSeconds(),
+            noteId: $result->noteId(),
+            updatedAt: $result->updatedAt(),
+        );
+    }
+
+    private function token(Request $request): ?NoteToken
+    {
+        $noteId = $this->int($request->get('note_id'));
+
+        if ($noteId === null) {
+            return null;
+        }
+
+        return new NoteToken(
+            noteId: $noteId,
+            updatedAt: $this->int($request->get('updated_at')),
         );
     }
 
